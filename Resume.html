@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if (!sessionStorage.getItem('auth')) window.location.replace('index.html');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amanda Dilworth — Résumé</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f7f7f5;
+      --text: #191919;
+      --muted: #787774;
+      --border: #e6e6e5;
+      --accent: #191919;
+      --font: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-alt);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Top bar ─────────────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px clamp(20px, 5vw, 60px);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 20px; }
+    .back-link {
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      text-decoration: none; display: flex; align-items: center; gap: 6px;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--text); }
+    .topbar-name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .topbar-right { display: flex; gap: 10px; align-items: center; }
+    .btn-download {
+      background: var(--text); color: #fff;
+      border: none; padding: 9px 20px; border-radius: 8px;
+      font-family: var(--font); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background 0.15s; text-decoration: none;
+    }
+    .btn-download:hover { background: #454545; }
+    .btn-linkedin {
+      background: #0A66C2; color: #fff;
+      border: none; padding: 9px 20px; border-radius: 8px;
+      font-family: var(--font); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background 0.15s; text-decoration: none;
+    }
+    .btn-linkedin:hover { background: #004182; }
+
+    /* ── Page wrapper ────────────────────────────────────────────── */
+    .page-wrap {
+      max-width: 900px; margin: 40px auto;
+      padding: 0 clamp(16px, 4vw, 40px) 80px;
+    }
+
+    /* ── Resume card ─────────────────────────────────────────────── */
+    .resume {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* ── Header ──────────────────────────────────────────────────── */
+    .resume-header {
+      padding: 44px 48px 36px;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 24px; flex-wrap: wrap;
+    }
+    .resume-header h1 {
+      font-size: 38px; font-weight: 800; letter-spacing: -0.02em;
+      line-height: 1; color: var(--text); margin-bottom: 8px;
+    }
+    .resume-header .title {
+      font-size: 15px; font-weight: 400; color: var(--muted);
+    }
+    .header-contact {
+      text-align: right; display: flex; flex-direction: column; gap: 4px;
+    }
+    .header-contact a, .header-contact span {
+      font-size: 13px; color: var(--muted); text-decoration: none;
+      font-weight: 400; transition: color 0.15s;
+    }
+    .header-contact a:hover { color: var(--text); }
+
+    /* ── Body ────────────────────────────────────────────────────── */
+    .resume-body {
+      display: grid; grid-template-columns: 220px 1fr;
+    }
+
+    /* ── Sidebar ─────────────────────────────────────────────────── */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 36px 28px;
+      background: var(--bg-alt);
+    }
+    .sidebar-section { margin-bottom: 32px; }
+    .sidebar-section:last-child { margin-bottom: 0; }
+    .sidebar-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 12px; display: block;
+    }
+    .sidebar-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .sidebar-list li {
+      font-size: 13px; font-weight: 400; color: var(--text); line-height: 1.4;
+    }
+    .sidebar-list li .sub {
+      font-size: 11px; color: var(--muted); display: block; margin-top: 2px;
+    }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      font-size: 11px; font-weight: 500; color: var(--text);
+      background: #fff; border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 20px;
+    }
+    .lang-item { margin-bottom: 8px; }
+    .lang-item .lang-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .lang-item .lang-level { font-size: 12px; color: var(--muted); }
+
+    /* ── Main ────────────────────────────────────────────────────── */
+    .main { padding: 36px 40px; }
+
+    /* ── Section ─────────────────────────────────────────────────── */
+    .section { margin-bottom: 36px; }
+    .section:last-child { margin-bottom: 0; }
+    .section-title {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 16px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary {
+      font-size: 14px; font-weight: 400; color: var(--text);
+      line-height: 1.7; text-wrap: pretty;
+    }
+
+    /* ── Experience item ─────────────────────────────────────────── */
+    .exp-item { margin-bottom: 28px; }
+    .exp-item:last-child { margin-bottom: 0; }
+    .exp-header { margin-bottom: 10px; }
+    .exp-role {
+      font-size: 15px; font-weight: 700; color: var(--text);
+      letter-spacing: -0.01em; margin-bottom: 2px;
+    }
+    .exp-meta {
+      font-size: 12px; color: var(--muted); font-weight: 400;
+    }
+    .exp-company { font-weight: 600; color: var(--text); }
+    .exp-bullets {
+      list-style: none; display: flex; flex-direction: column; gap: 6px;
+      padding-left: 0;
+    }
+    .exp-bullets li {
+      font-size: 13px; color: var(--text); line-height: 1.6;
+      padding-left: 16px; position: relative;
+    }
+    .exp-bullets li::before {
+      content: '·'; position: absolute; left: 0;
+      color: var(--muted); font-size: 18px; line-height: 1.4;
+    }
+    .sub-company {
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      letter-spacing: 0.04em; text-transform: uppercase;
+      margin: 14px 0 8px; display: block;
+    }
+
+    /* ── Print ───────────────────────────────────────────────────── */
+    @media print {
+      body { background: #fff; }
+      .topbar { display: none; }
+      .page-wrap { max-width: 100%; margin: 0; padding: 0; }
+      .resume { border: none; border-radius: 0; box-shadow: none; }
+      .resume-header { padding: 32px 36px 24px; }
+      .resume-header h1 { font-size: 30px; }
+      .resume-body { grid-template-columns: 190px 1fr; }
+      .sidebar { padding: 24px 20px; }
+      .main { padding: 24px 28px; }
+      .section { margin-bottom: 24px; }
+      .exp-item { margin-bottom: 20px; }
+      a { text-decoration: none; color: inherit; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="Portfolio.html" class="back-link">← Portfolio</a>
+    <span class="topbar-name">Amanda Dilworth</span>
+  </div>
+  <div class="topbar-right">
+    <a href="https://linkedin.com/in/yourprofile" target="_blank" class="btn-linkedin">LinkedIn ↗</a>
+    <button class="btn-download" onclick="window.print()">↓ Download PDF</button>
+  </div>
+</div>
+
+<!-- Resume -->
+<div class="page-wrap">
+<div class="resume">
+
+  <!-- Header -->
+  <div class="resume-header">
+    <div>
+      <h1>Amanda Dilworth</h1>
+      <div class="title">Senior UX/UI Designer</div>
+    </div>
+    <div class="header-contact">
+      <span>Barcelona, Spain</span>
+      <a href="https://linkedin.com/in/yourprofile" target="_blank">linkedin.com/in/yourprofile</a>
+      <a href="Portfolio.html">portfolio link</a>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="resume-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <div class="sidebar-section">
+        <span class="sidebar-label">Skills</span>
+        <ul class="sidebar-list">
+          <li>UX / UI Design</li>
+          <li>AI &amp; Agentic Research</li>
+          <li>UX Research</li>
+          <li>Rapid Prototyping</li>
+          <li>Workflow Mapping</li>
+          <li>Accessibility</li>
+          <li>Team Collaboration</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <span class="sidebar-label">Tools</span>
+        <div class="pill-list">
+          <span class="pill">Figma</span>
+          <span class="pill">Figma Make</span>
+          <span class="pill">React</span>
+          <span class="pill">HTML</span>
+          <span class="pill">CSS</span>
+          <span class="pill">Ruby on Rails</span>
+          <span class="pill">Python</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <span class="sidebar-label">Certifications</span>
+        <ul class="sidebar-list">
+          <li>
+            IAAP CPACC
+            <span class="sub">Accessibility (2026)</span>
+          </li>
+          <li>
+            Google UX Design
+            <span class="sub">Certificate (2021)</span>
+          </li>
+          <li>
+            Le Wagon
+            <span class="sub">Full-stack Ruby on Rails (2018)</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <span class="sidebar-label">Education</span>
+        <ul class="sidebar-list">
+          <li>
+            BCom, Finance
+            <span class="sub">Dalhousie University, Halifax (2013)</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <span class="sidebar-label">Languages</span>
+        <div>
+          <div class="lang-item">
+            <div class="lang-name">English</div>
+            <div class="lang-level">Native</div>
+          </div>
+          <div class="lang-item">
+            <div class="lang-name">Spanish</div>
+            <div class="lang-level">Advanced (B2)</div>
+          </div>
+          <div class="lang-item">
+            <div class="lang-name">Japanese</div>
+            <div class="lang-level">Intermediate (JLPT N2)</div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+      <div class="section">
+        <div class="section-title">Summary</div>
+        <p class="summary">Senior UX/UI Designer specializing in the end-to-end product design of complex B2B platforms and AI-driven enterprise solutions. Expertise spans the full design lifecycle, including rapid prototyping and delivery of Microsoft Word and Google Docs productivity plug-ins. Highly skilled in facilitating user research and shadowing sessions around agentic AI tools and complex user workflows. A certified accessibility specialist with a strong technical foundation in CSS, HTML, React, and Ruby on Rails, ensuring seamless collaboration with engineering and QA teams.</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Experience</div>
+
+        <!-- Clarivate -->
+        <div class="exp-item">
+          <div class="exp-header">
+            <div class="exp-role">Senior Product / UX Designer</div>
+            <div class="exp-meta"><span class="exp-company">Clarivate</span> · Barcelona · Aug 2022 – Present</div>
+          </div>
+          <span class="sub-company">RefWorks · Reference Management</span>
+          <ul class="exp-bullets">
+            <li>Sole designer on platform with ~500K users, owning the full product experience and shaping roadmap in close partnership with product, engineering, and QA</li>
+            <li>Achieved 90%+ satisfaction on newly launched features, influencing roadmap prioritisation</li>
+            <li>Designed and tested a plagiarism and AI detection integration, introducing transparency about how results were generated to resolve user pain points</li>
+            <li>Designed end-to-end Google Docs add-on and simplified existing workflows for Microsoft Word add-in</li>
+            <li>Led design thinking workshops and story mapping sessions with cross-functional teams to align on MVP scope and accelerate delivery</li>
+            <li>Drove accessibility across the full design-to-development lifecycle: defined requirements, audited implementations, and ensured WCAG &amp; WAI-ARIA compliance</li>
+          </ul>
+          <span class="sub-company">EndNote · Reference Management</span>
+          <ul class="exp-bullets">
+            <li>Sole designer for end-to-end design of Microsoft Word plug-in using Fluent 2 UI library</li>
+            <li>Planned, recruited, and facilitated moderated interviews for discovery research around AI chat/PDF assistant integration; mapped usage patterns against ChatGPT, Gemini, and Copilot</li>
+          </ul>
+          <span class="sub-company">Web of Science · Research Database</span>
+          <ul class="exp-bullets">
+            <li>Lead UX contact for Profiles; designed complex researcher attribution and data workflows</li>
+            <li>Collaborated with UX peers on 3 end-to-end research projects for an AI-powered research assistant — rapid prototyping in Figma Make, shadowing workflows, trust-building in AI, agentic friction mapping</li>
+            <li>Presented insights to VP and Director-level stakeholders; recognised for clarity and actionable recommendations</li>
+            <li>Ran 2–3 research initiatives per quarter (moderated interviews, usability testing, surveys)</li>
+            <li>Co-introduced research templates adopted across design teams; contributed component definitions to shared design library</li>
+          </ul>
+        </div>
+
+        <!-- Aihe Japan -->
+        <div class="exp-item">
+          <div class="exp-header">
+            <div class="exp-role">Product Designer</div>
+            <div class="exp-meta"><span class="exp-company">Aihe Japan</span> · Tokyo · Mar – Aug 2022</div>
+          </div>
+          <ul class="exp-bullets">
+            <li>Led UX research strategy end-to-end for MVP: user interviews, affinity mapping, and synthesis into actionable product direction</li>
+            <li>Designed wireframes, UI components, and high-fidelity prototypes in a fast-moving startup environment, shipping quickly and iterating from real user feedback</li>
+          </ul>
+        </div>
+
+        <!-- LocalFolio -->
+        <div class="exp-item">
+          <div class="exp-header">
+            <div class="exp-role">Product Manager</div>
+            <div class="exp-meta"><span class="exp-company">LocalFolio KK (now LeadPlus)</span> · Tokyo · Dec 2018 – Jun 2021</div>
+          </div>
+          <ul class="exp-bullets">
+            <li>Defined UX for performance dashboards and ad campaign management tools handling 3,000+ active campaigns; reduced ad creation time from 13 to 9 days</li>
+            <li>Designed and developed client-facing data reports using BigQuery and DataStudio</li>
+            <li>Established rapid user feedback loop that cut critical bug resolution time from 10 to 3 days</li>
+            <li>Led cross-cultural agile team communicating in English and Japanese</li>
+          </ul>
+        </div>
+
+        <!-- Argentum -->
+        <div class="exp-item">
+          <div class="exp-header">
+            <div class="exp-role">Client Relations Manager</div>
+            <div class="exp-meta"><span class="exp-company">Argentum KK</span> · Tokyo · Jan 2015 – Sep 2018</div>
+          </div>
+          <ul class="exp-bullets">
+            <li>Managed a portfolio of 60+ clients as primary investment contact; built strong foundations in stakeholder communication and translating complex financial concepts into clear recommendations</li>
+          </ul>
+        </div>
+
+        <!-- Internships -->
+        <div class="exp-item">
+          <div class="exp-header">
+            <div class="exp-role">Assistant Underwriter Intern</div>
+            <div class="exp-meta"><span class="exp-company">Aviva Insurance</span> · Vancouver · Summer 2013 &nbsp;|&nbsp; <span class="exp-company">Economical Insurance</span> · Halifax · Summer 2012</div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div><!-- /resume-body -->
+</div><!-- /resume -->
+</div><!-- /page-wrap -->
+
+</body>
+</html>

@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if (!sessionStorage.getItem('auth')) window.location.replace('index.html');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UX Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { overflow-x: hidden; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-0 { animation: fadeUp 0.75s 0.05s cubic-bezier(0.22,1,0.36,1) both; }
+    .anim-1 { animation: fadeUp 0.75s 0.15s cubic-bezier(0.22,1,0.36,1) both; }
+    .anim-2 { animation: fadeUp 0.75s 0.28s cubic-bezier(0.22,1,0.36,1) both; }
+    .anim-3 { animation: fadeUp 0.75s 0.42s cubic-bezier(0.22,1,0.36,1) both; }
+    .anim-4 { animation: fadeUp 0.75s 0.58s cubic-bezier(0.22,1,0.36,1) both; }
+
+    /* Tweaks panel */
+    #tweaks-panel {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      background: #1a1a1a; color: #fff; border-radius: 16px;
+      padding: 20px 24px; width: 280px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+      display: none; font-family: 'Space Grotesk', sans-serif;
+    }
+    #tweaks-panel.visible { display: block; }
+    #tweaks-panel h3 { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.5; margin-bottom: 16px; }
+    .tweak-label { font-size: 12px; opacity: 0.6; margin-bottom: 8px; margin-top: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .style-btns { display: flex; flex-direction: column; gap: 6px; }
+    .style-btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+      color: #fff; border-radius: 8px; padding: 9px 14px;
+      font-family: 'Space Grotesk', sans-serif; font-size: 13px;
+      cursor: pointer; text-align: left; transition: all 0.15s;
+    }
+    .style-btn:hover { background: rgba(255,255,255,0.14); }
+    .style-btn.active { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); }
+    .style-btn span { font-size: 10px; opacity: 0.5; display: block; margin-top: 2px; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<div id="tweaks-panel">
+  <h3>Tweaks</h3>
+  <div class="tweak-label">Style Variation</div>
+  <div class="style-btns">
+    <button class="style-btn active" data-style="editorial" onclick="setStyle('editorial', this)">
+      A — Editorial Warm<span>Playfair · parchment · terracotta</span>
+    </button>
+    <button class="style-btn" data-style="swiss" onclick="setStyle('swiss', this)">
+      B — Swiss Precision<span>Space Grotesk · clinical grid · rust</span>
+    </button>
+    <button class="style-btn" data-style="dark" onclick="setStyle('dark', this)">
+      C — Dark Luxury<span>Cormorant · charcoal · warm gold</span>
+    </button>
+    <button class="style-btn" data-style="personal" onclick="setStyle('personal', this)">
+      D — Human Warm<span>Lora · warm white · sage green</span>
+    </button>
+    <button class="style-btn" data-style="notion" onclick="setStyle('notion', this)">
+      E — Notion Light<span>Plus Jakarta Sans · white · minimal</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "style": "notion"
+  }/*EDITMODE-END*/;
+  let currentStyle = TWEAK_DEFAULTS.style;
+
+  function setStyle(s, btn) {
+    currentStyle = s;
+    document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.dispatchEvent(new CustomEvent('styleChange', { detail: s }));
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { style: s } }, '*');
+    localStorage.setItem('portfolio_style', s);
+  }
+
+  window.addEventListener('message', e => {
+    if (e.data?.type === '__activate_edit_mode') {
+      document.getElementById('tweaks-panel').classList.add('visible');
+    }
+    if (e.data?.type === '__deactivate_edit_mode') {
+      document.getElementById('tweaks-panel').classList.remove('visible');
+    }
+  });
+  window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+
+  // Restore from localStorage
+  const saved = localStorage.getItem('portfolio_style');
+  if (saved) {
+    currentStyle = saved;
+    TWEAK_DEFAULTS.style = saved;
+    setTimeout(() => {
+      const btn = document.querySelector(`[data-style="${saved}"]`);
+      if (btn) {
+        document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }, 100);
+  }
+</script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ── THEME DEFINITIONS ─────────────────────────────────────────────────
+const themes = {
+  editorial: {
+    bg: '#faf8f4',
+    bgAlt: '#f2ede5',
+    text: '#1c1410',
+    textMuted: '#7a6a5a',
+    accent: '#c4522a',
+    accentHover: '#a84020',
+    border: '#e0d8ce',
+    navBg: 'rgba(250,248,244,0.92)',
+    displayFont: '"Playfair Display", Georgia, serif',
+    bodyFont: '"DM Sans", sans-serif',
+    monoFont: '"Space Grotesk", monospace',
+    heroSize: 'clamp(52px, 8vw, 110px)',
+    heroWeight: '700',
+    heroStyle: 'italic',
+    heroLH: '1.05',
+    taglineFont: '"DM Sans", sans-serif',
+    taglineSize: '18px',
+    taglineWeight: '300',
+    navWeight: '400',
+    cardRadius: '4px',
+    cardBg: '#fff',
+    cardShadow: '0 2px 20px rgba(28,20,16,0.07)',
+    cardShadowHover: '0 8px 40px rgba(28,20,16,0.13)',
+    sectionLabelSize: '11px',
+    sectionLabelSpacing: '0.15em',
+    projectNumberStyle: { display: 'none' },
+    footerBg: '#1c1410',
+    footerText: '#f2ede5',
+  },
+  swiss: {
+    bg: '#f5f4f0',
+    bgAlt: '#eceae4',
+    text: '#141414',
+    textMuted: '#666',
+    accent: '#e04e1f',
+    accentHover: '#c03a10',
+    border: '#d8d4cc',
+    navBg: 'rgba(245,244,240,0.95)',
+    displayFont: '"Space Grotesk", sans-serif',
+    bodyFont: '"Space Grotesk", sans-serif',
+    monoFont: '"Space Grotesk", monospace',
+    heroSize: 'clamp(44px, 6.5vw, 88px)',
+    heroWeight: '700',
+    heroStyle: 'normal',
+    heroLH: '1.0',
+    taglineFont: '"Space Grotesk", sans-serif',
+    taglineSize: '15px',
+    taglineWeight: '400',
+    navWeight: '500',
+    cardRadius: '0px',
+    cardBg: '#fff',
+    cardShadow: 'none',
+    cardShadowHover: 'none',
+    sectionLabelSize: '10px',
+    sectionLabelSpacing: '0.2em',
+    projectNumberStyle: { display: 'block' },
+    footerBg: '#141414',
+    footerText: '#f5f4f0',
+  },
+  notion: {
+    bg: '#ffffff',
+    bgAlt: '#f7f7f5',
+    text: '#191919',
+    textMuted: '#787774',
+    accent: '#191919',
+    accentHover: '#454545',
+    border: '#e6e6e5',
+    navBg: 'rgba(255,255,255,0.95)',
+    displayFont: '"Plus Jakarta Sans", sans-serif',
+    bodyFont: '"Plus Jakarta Sans", sans-serif',
+    monoFont: '"Plus Jakarta Sans", sans-serif',
+    heroSize: 'clamp(48px, 7vw, 96px)',
+    heroWeight: '800',
+    heroStyle: 'normal',
+    heroLH: '1.05',
+    taglineFont: '"Plus Jakarta Sans", sans-serif',
+    taglineSize: '18px',
+    taglineWeight: '400',
+    navWeight: '500',
+    cardRadius: '8px',
+    cardBg: '#ffffff',
+    cardShadow: 'none',
+    cardShadowHover: '0 4px 24px rgba(0,0,0,0.08)',
+    sectionLabelSize: '11px',
+    sectionLabelSpacing: '0.1em',
+    projectNumberStyle: { display: 'none' },
+    footerBg: '#f7f7f5',
+    footerText: '#191919',
+  },
+  personal: {
+    bg: '#fdfcf9',
+    bgAlt: '#f5f3ee',
+    text: '#111',
+    textMuted: '#888',
+    accent: '#3a6b42',
+    accentHover: '#2c5333',
+    border: '#e5e0d8',
+    navBg: 'rgba(253,252,249,0.93)',
+    displayFont: '"Lora", Georgia, serif',
+    bodyFont: '"DM Sans", sans-serif',
+    monoFont: '"DM Sans", sans-serif',
+    heroSize: 'clamp(56px, 8vw, 108px)',
+    heroWeight: '400',
+    heroStyle: 'normal',
+    heroLH: '1.0',
+    taglineFont: '"DM Sans", sans-serif',
+    taglineSize: '17px',
+    taglineWeight: '300',
+    navWeight: '400',
+    cardRadius: '0px',
+    cardBg: 'transparent',
+    cardShadow: 'none',
+    cardShadowHover: 'none',
+    sectionLabelSize: '11px',
+    sectionLabelSpacing: '0.1em',
+    projectNumberStyle: { display: 'none' },
+    footerBg: '#111',
+    footerText: '#fdfcf9',
+  },
+  dark: {
+    bg: '#111009',
+    bgAlt: '#1a1814',
+    text: '#f0ece4',
+    textMuted: '#998e7e',
+    accent: '#d4a85a',
+    accentHover: '#e8bc6a',
+    border: '#2a2720',
+    navBg: 'rgba(17,16,9,0.9)',
+    displayFont: '"Cormorant Garamond", Georgia, serif',
+    bodyFont: '"Space Grotesk", sans-serif',
+    monoFont: '"Space Grotesk", monospace',
+    heroSize: 'clamp(56px, 9vw, 120px)',
+    heroWeight: '300',
+    heroStyle: 'italic',
+    heroLH: '1.0',
+    taglineFont: '"Space Grotesk", sans-serif',
+    taglineSize: '14px',
+    taglineWeight: '300',
+    navWeight: '300',
+    cardRadius: '2px',
+    cardBg: '#1a1814',
+    cardShadow: '0 1px 0 rgba(212,168,90,0.15)',
+    cardShadowHover: '0 0 40px rgba(212,168,90,0.12)',
+    sectionLabelSize: '10px',
+    sectionLabelSpacing: '0.2em',
+    projectNumberStyle: { display: 'none' },
+    footerBg: '#070605',
+    footerText: '#f0ece4',
+  }
+};
+
+const projects = [
+  { id: 1, title: 'Microsoft Word Plug-in', tags: ['B2B', 'Microsoft Word', 'Fluent 2'], year: '2024', desc: 'End-to-end design of a citation management add-in for EndNote, bringing researchers\' references directly into Microsoft Word.', image: 'Projects/CWYW/Create citation.png' },
+  { id: 2, title: 'Agentic AI UX Research', tags: ['Agentic AI', 'User Research', 'Material M3'], year: '2025/2026', desc: 'Three-phase moderated research study exploring how researchers adopt and trust AI agents in complex knowledge workflows.', image: 'Projects/RA/RA.avif' },
+  { id: 3, title: 'Publications Import — ORCiD', tags: ['B2B', 'Wizard Flow', 'Material M3'], year: '2025', desc: 'Intuitive multi-step import flow allowing researchers to bring thousands of Web of Science publications into their ORCiD profile.', image: 'Projects/ORCiD Wizard/Step 1- Researcher prepopulated with ORCiD name.png' },
+  { id: 4, title: 'API Token Management', tags: ['Developer Tools', 'Material M3', 'Web of Science'], year: '2025', desc: 'Self-service interface for non-developer researchers to create, manage and monitor API applications and access tokens.', image: 'Projects/WOSAPI/Token WOS styling - Individual user - default screen.png' },
+];
+
+// ── SVG PLACEHOLDER ───────────────────────────────────────────────────
+function ImgPlaceholder({ label, bg, accent, height = 260 }) {
+  const id = `stripe-${Math.random().toString(36).slice(2,7)}`;
+  return (
+    <svg width="100%" height={height} viewBox={`0 0 600 ${height}`} xmlns="http://www.w3.org/2000/svg" style={{display:'block',borderRadius:'inherit'}}>
+      <defs>
+        <pattern id={id} x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <rect width="12" height="12" fill={bg}/>
+          <rect width="1" height="12" fill={accent} opacity="0.15"/>
+        </pattern>
+      </defs>
+      <rect width="600" height={height} fill={`url(#${id})`}/>
+      <text x="50%" y="50%" dominantBaseline="middle" textAnchor="middle"
+        fontFamily="'Space Grotesk', monospace" fontSize="11" fill={accent} opacity="0.55" letterSpacing="0.1em">
+        {label}
+      </text>
+    </svg>
+  );
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────
+function Nav({ t, style }) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const fn = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', fn);
+    return () => window.removeEventListener('scroll', fn);
+  }, []);
+
+  const s = {
+    position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    padding: '0 clamp(24px, 5vw, 80px)',
+    height: '64px',
+    background: scrolled ? t.navBg : 'transparent',
+    backdropFilter: scrolled ? 'blur(12px)' : 'none',
+    borderBottom: scrolled ? `1px solid ${t.border}` : '1px solid transparent',
+    transition: 'all 0.4s ease',
+    fontFamily: t.bodyFont,
+  };
+  const nameS = {
+    fontFamily: t.displayFont,
+    fontWeight: t.navWeight,
+    fontSize: '15px',
+    color: t.text,
+    textDecoration: 'none',
+    letterSpacing: t.heroStyle === 'italic' ? '0' : '0.02em',
+  };
+  const linkS = {
+    color: t.textMuted,
+    textDecoration: 'none',
+    fontSize: '13px',
+    fontWeight: '400',
+    letterSpacing: '0.04em',
+    transition: 'color 0.2s',
+    fontFamily: t.bodyFont,
+  };
+  return (
+    <nav style={s}>
+      <a href="#" style={nameS}>Amanda Dilworth</a>
+      <div style={{ display:'flex', gap:'32px', alignItems:'center' }}>
+        <a href="#work" style={linkS} onMouseEnter={e=>e.target.style.color=t.accent} onMouseLeave={e=>e.target.style.color=t.textMuted}>Work</a>
+        <a href="#about" style={linkS} onMouseEnter={e=>e.target.style.color=t.accent} onMouseLeave={e=>e.target.style.color=t.textMuted}>About</a>
+      </div>
+    </nav>
+  );
+}
+
+// ── HERO ──────────────────────────────────────────────────────────────
+const HERO_IMG = 'Projects/Hero/plufow-le-studio-loq_SHCuEyg-unsplash.jpg';
+const heroBg = (bg) => ({
+  backgroundImage: `linear-gradient(rgba(255,255,255,0.4), rgba(255,255,255,0.4)), url("${HERO_IMG}")`,
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+});
+
+function Hero({ t, style }) {
+  const a = (n) => `anim-${n}`;
+
+  // Notion style: centered, clean, pill tags, fully light
+  if (style === 'notion') {
+    return (
+      <section style={{ minHeight:'100vh', display:'flex', flexDirection:'column', justifyContent:'center', alignItems:'center', ...heroBg(t.bg), padding:'clamp(100px,14vh,160px) clamp(24px,5vw,80px) clamp(60px,8vh,100px)', textAlign:'center' }}>
+        <div style={{ maxWidth:'860px' }}>
+          <div className="anim-0" style={{ display:'flex', gap:'8px', justifyContent:'center', flexWrap:'wrap', marginBottom:'32px' }}>
+            {['Sr. UX/UI Designer','B2B Enterprise','AI Products','Accessibility'].map(tag => (
+              <span key={tag} style={{ fontFamily: t.bodyFont, fontSize:'13px', fontWeight:'500', color: '#595959', background: t.bgAlt, border:'1px solid #9d9d9d', padding:'5px 14px', borderRadius:'40px' }}>{tag}</span>
+            ))}
+          </div>
+          <h1 className="anim-1" style={{ fontFamily: t.displayFont, fontSize: t.heroSize, fontWeight: t.heroWeight, lineHeight: t.heroLH, color: t.text, marginBottom:'28px', letterSpacing:'-0.02em', textWrap:'balance' }}>
+            Designing clarity<br/>for complex systems.
+          </h1>
+          <p className="anim-2" style={{ fontFamily: t.bodyFont, fontSize:'18px', fontWeight:'400', color: t.textMuted, maxWidth:'560px', margin:'0 auto 44px', lineHeight:'1.65', textWrap:'pretty' }}>
+            End-to-end UX for B2B platforms and AI-driven enterprise products. Accessibility specialist. Design systems contributor.
+          </p>
+          <div className="anim-3" style={{ display:'flex', gap:'12px', justifyContent:'center', flexWrap:'wrap' }}>
+            <a href="#work" style={{ background:'#5b8fa0', color:'#fff', padding:'12px 24px', borderRadius:'8px', fontFamily: t.bodyFont, fontSize:'14px', fontWeight:'600', textDecoration:'none', transition:'background 0.15s' }}
+              onMouseEnter={e=>e.target.style.background='#4a7a8a'} onMouseLeave={e=>e.target.style.background='#5b8fa0'}>View work</a>
+            <a href="https://www.linkedin.com/in/amanda-dilworth/" target="_blank" rel="noopener"
+              style={{ background:'transparent', color:'#5b8fa0', padding:'12px 24px', borderRadius:'8px', border:'2px solid #5b8fa0', fontFamily: t.bodyFont, fontSize:'14px', fontWeight:'500', textDecoration:'none', transition:'border-color 0.15s, color 0.15s' }}
+              onMouseEnter={e=>{e.target.style.borderColor='#4a7a8a';e.target.style.color='#4a7a8a';}} onMouseLeave={e=>{e.target.style.borderColor='#5b8fa0';e.target.style.color='#5b8fa0';}}>LinkedIn <span className="material-symbols-rounded" style={{fontSize:'16px', lineHeight:1, verticalAlign:'middle'}}>open_in_new</span></a>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Personal style: large name + role tags side by side
+  if (style === 'personal') {
+    return (
+      <section style={{ minHeight:'100vh', display:'flex', flexDirection:'column', justifyContent:'center', ...heroBg(t.bg), padding:'clamp(100px,14vh,160px) clamp(24px,5vw,80px) clamp(60px,8vh,100px)' }}>
+        <div style={{ maxWidth:'1200px' }}>
+          <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:'40px', marginBottom:'56px', flexWrap:'wrap' }}>
+            <h1 className="anim-1" style={{ fontFamily: t.displayFont, fontSize: t.heroSize, fontWeight: t.heroWeight, lineHeight: t.heroLH, color: t.text, letterSpacing:'-0.01em' }}>Your<br/>Name</h1>
+            <div className="anim-2" style={{ textAlign:'right', paddingBottom:'12px' }}>
+              <div style={{ display:'flex', gap:'8px', justifyContent:'flex-end', marginBottom:'12px', flexWrap:'wrap' }}>
+                {['Sr. UX/UI Designer','Accessibility Specialist','Design Systems'].map(r => (
+                  <span key={r} style={{ fontFamily: t.bodyFont, fontSize:'11px', color: t.textMuted, border:`1px solid ${t.border}`, padding:'4px 10px', letterSpacing:'0.04em' }}>{r}</span>
+                ))}
+              </div>
+              <p style={{ fontFamily: t.bodyFont, fontSize:'14px', color: t.textMuted, lineHeight:'1.65', maxWidth:'340px', textWrap:'pretty' }}>
+                End-to-end UX for complex B2B platforms and AI-driven enterprise products. Open to senior IC and lead roles.
+              </p>
+            </div>
+          </div>
+          <div className="anim-3" style={{ borderTop:`1px solid ${t.border}`, paddingTop:'32px', display:'flex', gap:'40px', alignItems:'center' }}>
+            <a href="#work" style={{ fontFamily: t.bodyFont, fontSize:'13px', color: t.accent, textDecoration:'none', letterSpacing:'0.04em', fontWeight:'500' }}>View work ↓</a>
+            <a href="#about" style={{ fontFamily: t.bodyFont, fontSize:'13px', color: t.textMuted, textDecoration:'none' }}>About</a>
+            <a href="#contact" style={{ fontFamily: t.bodyFont, fontSize:'13px', color: t.textMuted, textDecoration:'none' }}>Contact</a>
+            <span style={{ marginLeft:'auto', fontFamily: t.bodyFont, fontSize:'12px', color: t.textMuted, letterSpacing:'0.06em' }}>Available for new opportunities</span>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const containerS = {
+    minHeight: '100vh', display:'flex', flexDirection:'column', justifyContent:'center',
+    padding: 'clamp(100px, 14vh, 160px) clamp(24px, 5vw, 80px) clamp(60px, 8vh, 100px)',
+    ...heroBg(t.bg), position: 'relative', overflow: 'hidden',
+  };
+
+  // Decorative element per style
+  const deco = style === 'editorial' ? (
+    <div style={{
+      position:'absolute', right: '-5%', top: '15%', width:'420px', height:'420px',
+      borderRadius:'50%', border:`1px solid ${t.border}`, opacity:0.5, pointerEvents:'none',
+    }}/>
+  ) : style === 'swiss' ? (
+    <div style={{
+      position:'absolute', right:'80px', top:0, bottom:0, width:'1px',
+      background: t.border, opacity:0.6,
+    }}/>
+  ) : (
+    <div style={{
+      position:'absolute', right:'10%', top:'50%', transform:'translateY(-50%)',
+      width:'300px', height:'300px', borderRadius:'50%',
+      background: `radial-gradient(circle, ${t.accent}22 0%, transparent 70%)`,
+      pointerEvents:'none',
+    }}/>
+  );
+
+  return (
+    <section style={containerS}>
+      {deco}
+      <div style={{ maxWidth:'1200px', position:'relative', zIndex:1 }}>
+        {style === 'swiss' && (
+          <div className={a(0)} style={{
+            fontFamily: t.monoFont, fontSize:'10px', letterSpacing:'0.2em',
+            color: t.accent, textTransform:'uppercase', marginBottom:'32px',
+          }}>
+            Sr. UX/UI Designer &nbsp;/&nbsp; Available for new opportunities
+          </div>
+        )}
+
+        <h1 className={a(1)} style={{
+          fontFamily: t.displayFont,
+          fontSize: t.heroSize,
+          fontWeight: t.heroWeight,
+          fontStyle: t.heroStyle,
+          lineHeight: t.heroLH,
+          color: t.text,
+          maxWidth: style === 'dark' ? '900px' : '800px',
+          marginBottom: style === 'swiss' ? '32px' : '28px',
+          textWrap: 'pretty',
+          letterSpacing: style === 'swiss' ? '-0.02em' : '0',
+        }}>
+          {style === 'editorial' && <>Designing clarity<br/>for complex<br/>systems.</>}
+          {style === 'swiss' && <>UX DESIGN<br/>FOR ENTERPRISE<br/>AND AI</>}
+          {style === 'dark' && <>Making enterprise<br/>software feel inevitable.</>}
+          {style === 'personal' && <>Your Name</>}
+        </h1>
+
+        {style === 'swiss' && (
+          <div style={{
+            display:'grid', gridTemplateColumns: 'repeat(3, 1fr)',
+            gap:'0', maxWidth:'600px', marginBottom:'40px',
+            borderTop: `1px solid ${t.border}`,
+            borderLeft: `1px solid ${t.border}`,
+          }}>
+            {['B2B Enterprise', 'AI Products', 'Accessibility'].map(tag => (
+              <div key={tag} style={{
+                padding:'12px 16px',
+                borderRight:`1px solid ${t.border}`,
+                borderBottom:`1px solid ${t.border}`,
+                fontFamily: t.bodyFont, fontSize:'12px',
+                color: t.textMuted, letterSpacing:'0.04em',
+              }}>{tag}</div>
+            ))}
+          </div>
+        )}
+
+        <p className={a(2)} style={{
+          fontFamily: t.taglineFont,
+          fontSize: t.taglineSize,
+          fontWeight: t.taglineWeight,
+          color: t.textMuted,
+          maxWidth: '520px',
+          lineHeight: '1.7',
+          marginBottom: '44px',
+          textWrap: 'pretty',
+          fontStyle: style === 'dark' ? 'normal' : 'normal',
+          letterSpacing: style === 'swiss' ? '0.02em' : '0',
+        }}>
+          {style === 'swiss'
+            ? 'END-TO-END UX FOR COMPLEX B2B PLATFORMS AND AI-DRIVEN ENTERPRISE SOLUTIONS. ACCESSIBILITY SPECIALIST. DESIGN SYSTEMS LEAD.'
+            : 'End-to-end UX for complex B2B platforms and AI-driven enterprise solutions. Accessibility specialist. Design systems contributor.'}
+        </p>
+
+        <div className={a(3)} style={{ display:'flex', gap:'16px', alignItems:'center', flexWrap:'wrap' }}>
+          <a href="#work" style={{
+            background: t.accent, color: '#fff',
+            padding: style === 'swiss' ? '14px 28px' : '13px 28px',
+            borderRadius: t.cardRadius === '0px' ? '0' : '40px',
+            fontFamily: t.bodyFont, fontSize:'13px', fontWeight:'500',
+            textDecoration:'none', letterSpacing:'0.04em',
+            transition:'background 0.2s',
+          }}
+            onMouseEnter={e=>e.target.style.background=t.accentHover}
+            onMouseLeave={e=>e.target.style.background=t.accent}
+          >View work</a>
+          <a href="#about" style={{
+            color: t.text, fontFamily: t.bodyFont, fontSize:'13px',
+            textDecoration:'none', opacity:0.6, letterSpacing:'0.04em',
+            borderBottom:`1px solid ${t.border}`, paddingBottom:'1px',
+          }}>About me →</a>
+        </div>
+
+        {style === 'editorial' && (
+          <div className={a(4)} style={{
+            marginTop:'80px', display:'flex', gap:'32px',
+          }}>
+            {['B2B Enterprise', 'AI Products', 'Accessibility', 'Design Systems'].map(tag => (
+              <span key={tag} style={{
+                fontFamily: t.bodyFont, fontSize:'11px', color: t.textMuted,
+                letterSpacing:'0.08em', textTransform:'uppercase',
+              }}>{tag}</span>
+            ))}
+          </div>
+        )}
+
+        {style === 'dark' && (
+          <div className={a(4)} style={{
+            marginTop:'80px', display:'flex', gap:'0',
+            borderTop:`1px solid ${t.border}`, paddingTop:'24px', maxWidth:'500px',
+          }}>
+            {['B2B Enterprise', 'AI Products', 'Accessibility', 'Design Systems'].map((tag, i) => (
+              <span key={tag} style={{
+                fontFamily: t.bodyFont, fontSize:'10px', color: t.textMuted,
+                letterSpacing:'0.12em', textTransform:'uppercase',
+                paddingRight:'24px', marginRight:'24px',
+                borderRight: i < 3 ? `1px solid ${t.border}` : 'none',
+              }}>{tag}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ── PROJECT CARD ──────────────────────────────────────────────────────
+function ProjectCard({ t, style, project, index }) {
+  const [hovered, setHovered] = useState(false);
+  const href = `CaseStudy.html?id=${project.id}`;
+  const cardProps = {
+    onMouseEnter: () => setHovered(true),
+    onMouseLeave: () => setHovered(false),
+    onClick: () => window.location.href = href,
+    style: { cursor: 'pointer' },
+  };
+
+  // Notion style: clean card with border, hover shadow, no accent bg on tags
+  if (style === 'notion') {
+    return (
+      <div {...cardProps} style={{ ...cardProps.style, border:`1px solid ${t.border}`, borderRadius:'8px', overflow:'hidden', background:'#fff', boxShadow: hovered ? t.cardShadowHover : 'none', transition:'box-shadow 0.25s, transform 0.25s', transform: hovered ? 'translateY(-2px)' : 'none' }}>
+        {project.image ? <img src={project.image} alt={project.title} style={{width:'100%',height:'240px',objectFit:'cover',display:'block'}} /> : <ImgPlaceholder label={`project 0${index+1} — visual`} bg={t.bgAlt} accent={t.accent} height={240} />}
+        <div style={{ padding:'20px 20px 24px' }}>
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'10px' }}>
+            <div style={{ display:'flex', gap:'6px', flexWrap:'wrap' }}>
+              {project.tags.slice(0,2).map(tag => (
+                <span key={tag} style={{ fontFamily: t.bodyFont, fontSize:'11px', color: '#595959', background: t.bgAlt, border:'1px solid #9d9d9d', padding:'2px 8px', borderRadius:'20px' }}>{tag}</span>
+              ))}
+            </div>
+            <span style={{ fontFamily: t.bodyFont, fontSize:'11px', color: t.textMuted }}>{project.year}</span>
+          </div>
+          <h3 style={{ fontFamily: t.displayFont, fontWeight:'700', fontSize:'17px', color: t.text, marginBottom:'8px', lineHeight:'1.3', letterSpacing:'-0.01em' }}>{project.title}</h3>
+          <p style={{ fontFamily: t.bodyFont, fontSize:'13px', color: t.textMuted, lineHeight:'1.6', marginBottom:'14px', textWrap:'pretty' }}>{project.desc}</p>
+          <span style={{ fontFamily: t.bodyFont, fontSize:'12px', color: hovered ? t.text : t.textMuted, fontWeight:'500', transition:'color 0.2s' }}>View case study <span className="material-symbols-rounded" style={{fontSize:'16px', lineHeight:1, verticalAlign:'middle'}}>arrow_forward</span></span>
+        </div>
+      </div>
+    );
+  }
+
+  // Personal style: full-bleed image, text underneath, no card chrome
+  if (style === 'personal') {
+    return (
+      <div {...cardProps}>
+        <div style={{ overflow:'hidden', marginBottom:'16px', transition:'transform 0.4s cubic-bezier(0.22,1,0.36,1)', transform: hovered ? 'scale(1.02)' : 'scale(1)' }}>
+          {project.image ? <img src={project.image} alt={project.title} style={{width:'100%',height:'300px',objectFit:'cover',display:'block'}} /> : <ImgPlaceholder label={`project 0${index+1} — visual`} bg={t.bgAlt} accent={t.accent} height={300} />}
+        </div>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline' }}>
+          <h3 style={{ fontFamily: t.displayFont, fontWeight:'400', fontStyle: hovered ? 'italic' : 'normal', fontSize:'20px', color: t.text, transition:'font-style 0.2s' }}>{project.title}</h3>
+          <span style={{ fontFamily: t.bodyFont, fontSize:'11px', color: t.textMuted }}>{project.year}</span>
+        </div>
+        <div style={{ display:'flex', gap:'8px', marginTop:'8px', flexWrap:'wrap' }}>
+          {project.tags.map(tag => (
+            <span key={tag} style={{ fontFamily: t.bodyFont, fontSize:'11px', color: t.textMuted, letterSpacing:'0.04em' }}>{tag}</span>
+          ))}
+        </div>
+        <div style={{ marginTop:'10px', fontFamily: t.bodyFont, fontSize:'12px', color: t.accent, opacity: hovered ? 1 : 0, transition:'opacity 0.2s', fontWeight:'500' }}>
+          View case study <span className="material-symbols-rounded" style={{fontSize:'16px', lineHeight:1, verticalAlign:'middle'}}>arrow_forward</span>
+        </div>
+      </div>
+    );
+  }
+
+  const cardS = {
+    background: t.cardBg,
+    borderRadius: t.cardRadius,
+    overflow: 'hidden',
+    boxShadow: hovered ? t.cardShadowHover : t.cardShadow,
+    border: style === 'swiss' ? `1px solid ${t.border}` : style === 'dark' ? `1px solid ${t.border}` : 'none',
+    transition: 'all 0.35s cubic-bezier(0.22,1,0.36,1)',
+    transform: hovered ? (style === 'swiss' ? 'none' : 'translateY(-4px)') : 'none',
+    cursor: 'pointer',
+  };
+
+  const numLabel = `0${index + 1}`;
+
+  return (
+    <div style={cardS} {...cardProps}
+    >
+      <div style={{ position:'relative' }}>
+        {project.image
+          ? <img src={project.image} alt={project.title} style={{width:'100%',height: style === 'dark' ? '280px' : '260px',objectFit:'cover',display:'block'}} />
+          : <ImgPlaceholder label={`project ${numLabel} — visual`} bg={t.bgAlt} accent={t.accent} height={style === 'dark' ? 280 : 260} />
+        }
+        {style === 'swiss' && (
+          <div style={{
+            position:'absolute', top:'16px', left:'16px',
+            fontFamily: t.monoFont, fontSize:'10px', fontWeight:'600',
+            color: t.accent, letterSpacing:'0.15em',
+            background: t.bg, padding:'3px 8px',
+          }}>{numLabel}</div>
+        )}
+      </div>
+      <div style={{ padding: style === 'swiss' ? '20px 20px 24px' : '24px' }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'10px' }}>
+          <div style={{ display:'flex', gap:'6px', flexWrap:'wrap' }}>
+            {project.tags.slice(0,2).map(tag => (
+              <span key={tag} style={{
+                fontFamily: t.bodyFont, fontSize:'10px',
+                color: t.accent, letterSpacing:'0.08em',
+                textTransform:'uppercase',
+                background: style === 'dark' ? 'transparent' : `${t.accent}12`,
+                border: style === 'dark' ? `1px solid ${t.accent}40` : 'none',
+                padding: style === 'dark' ? '2px 7px' : '2px 0',
+                borderRadius: style === 'dark' ? '2px' : '0',
+              }}>{tag}</span>
+            ))}
+          </div>
+          <span style={{
+            fontFamily: t.bodyFont, fontSize:'11px',
+            color: t.textMuted, letterSpacing:'0.04em',
+          }}>{project.year}</span>
+        </div>
+        <h3 style={{
+          fontFamily: style === 'editorial' ? t.displayFont : t.bodyFont,
+          fontWeight: style === 'editorial' ? '600' : '600',
+          fontStyle: style === 'editorial' && hovered ? 'italic' : 'normal',
+          fontSize: style === 'editorial' ? '22px' : style === 'dark' ? '24px' : '17px',
+          color: t.text, marginBottom:'10px', lineHeight:'1.25',
+          transition: 'font-style 0.2s',
+          fontFamily: style === 'dark' ? t.displayFont : (style === 'editorial' ? t.displayFont : t.bodyFont),
+        }}>
+          {project.title}
+        </h3>
+        <p style={{
+          fontFamily: t.bodyFont, fontSize:'13px', color: t.textMuted,
+          lineHeight:'1.65', marginBottom:'16px', textWrap:'pretty',
+        }}>{project.desc}</p>
+        <span style={{
+          fontFamily: t.bodyFont, fontSize:'12px', color: t.accent,
+          letterSpacing:'0.04em', fontWeight:'500',
+        }}>
+          {hovered ? <>View case study <span className="material-symbols-rounded" style={{fontSize:'16px', lineHeight:1, verticalAlign:'middle'}}>arrow_forward</span></> : 'View case study'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ── WORK SECTION ─────────────────────────────────────────────────────
+function Work({ t, style }) {
+  return (
+    <section id="work" style={{ background: t.bg, padding: 'clamp(80px,12vh,140px) clamp(24px,5vw,80px)' }}>
+      <div style={{ maxWidth:'1200px', margin:'0 auto' }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', marginBottom:'60px' }}>
+          <div>
+            <div style={{
+              fontFamily: t.bodyFont, fontSize: t.sectionLabelSize,
+              letterSpacing: t.sectionLabelSpacing, color: t.accent,
+              textTransform:'uppercase', marginBottom:'12px',
+            }}>Selected Work</div>
+            <h2 style={{
+              fontFamily: t.displayFont,
+              fontSize: style === 'dark' ? 'clamp(32px,4vw,54px)' : 'clamp(28px,3.5vw,46px)',
+              fontWeight: style === 'swiss' ? '700' : style === 'dark' ? '300' : '600',
+              fontStyle: style === 'editorial' ? 'italic' : style === 'dark' ? 'italic' : 'normal',
+              color: t.text, lineHeight:'1.1',
+            }}>
+              {style === 'swiss' ? 'CASE STUDIES' : 'Case Studies'}
+            </h2>
+          </div>
+        </div>
+
+        <div style={{
+          display:'grid', gridTemplateColumns:'repeat(2,1fr)',
+          gap: style === 'swiss' ? '0' : style === 'notion' ? '20px' : style === 'personal' ? '48px 40px' : '28px',
+          border: style === 'swiss' ? `1px solid ${t.border}` : 'none',
+        }}>
+          {projects.map((p, i) => (
+            <div key={p.id} style={{
+              border: style === 'swiss' ? `0.5px solid ${t.border}` : 'none',
+            }}>
+              <ProjectCard t={t} style={style} project={p} index={i} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── ABOUT ─────────────────────────────────────────────────────────────
+function About({ t, style }) {
+  const skills = [
+    { cat: 'Design', items: 'Figma · Prototyping · Design Systems · Component Libraries · User Research · Journey Mapping' },
+    { cat: 'Domains', items: 'B2B Enterprise · AI-powered tools · Productivity software · Agentic workflows' },
+    { cat: 'Technical', items: 'CSS · HTML · React · Ruby on Rails · Python · Accessibility (WCAG 2.2 AA)' },
+    { cat: 'Methods', items: 'End-to-end design · Shadowing sessions · Rapid prototyping · QA collaboration' },
+  ];
+
+  return (
+    <section id="about" style={{ background: t.bgAlt, padding:'clamp(80px,12vh,140px) clamp(24px,5vw,80px)' }}>
+      <div style={{ maxWidth:'1200px', margin:'0 auto', display:'grid', gridTemplateColumns:'1fr 1fr', gap:'80px', alignItems:'start' }}>
+        <div>
+          <div style={{
+            fontFamily: t.bodyFont, fontSize: t.sectionLabelSize,
+            letterSpacing: t.sectionLabelSpacing, color: t.accent,
+            textTransform:'uppercase', marginBottom:'16px',
+          }}>About</div>
+          <h2 style={{
+            fontFamily: t.displayFont,
+            fontSize: 'clamp(30px, 3vw, 48px)',
+            fontWeight: style === 'swiss' ? '700' : style === 'dark' ? '300' : '600',
+            fontStyle: style === 'editorial' ? 'italic' : style === 'dark' ? 'italic' : 'normal',
+            color: t.text, lineHeight:'1.1', marginBottom:'32px',
+          }}>
+            {style === 'swiss' ? 'AMANDA' : 'Amanda'}
+          </h2>
+          <p style={{
+            fontFamily: t.bodyFont, fontSize:'15px', color: t.textMuted,
+            lineHeight:'1.75', marginBottom:'20px', textWrap:'pretty',
+          }}>
+            Senior UX/UI designer specializing in the end-to-end design of complex B2B platforms and AI-driven enterprise solutions from rapid prototyping of AI-powered features to shipping Microsoft Word and Google Docs productivity plug-ins.
+          </p>
+          <p style={{
+            fontFamily: t.bodyFont, fontSize:'15px', color: t.textMuted,
+            lineHeight:'1.75', textWrap:'pretty',
+          }}>
+            Certified accessibility specialist with a strong technical foundation in CSS, HTML, React, Ruby on Rails and Python. Skilled at facilitating user research and shadowing sessions around agentic AI tools and complex workflows.
+          </p>
+        </div>
+        <div>
+          <div style={{ display:'flex', flexDirection:'column', gap:'0' }}>
+            {skills.map((s, i) => (
+              <div key={s.cat} style={{
+                padding:'20px 0',
+                borderBottom:`1px solid ${t.border}`,
+                borderTop: i === 0 ? `1px solid ${t.border}` : 'none',
+                display:'grid', gridTemplateColumns:'100px 1fr', gap:'24px',
+              }}>
+                <span style={{
+                  fontFamily: t.bodyFont, fontSize:'10px',
+                  color: t.accent, letterSpacing:'0.1em',
+                  textTransform:'uppercase', paddingTop:'2px',
+                }}>{s.cat}</span>
+                <span style={{
+                  fontFamily: t.bodyFont, fontSize:'13px',
+                  color: t.textMuted, lineHeight:'1.6',
+                }}>{s.items}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      
+    </section>
+  );
+}
+
+// ── FOOTER ────────────────────────────────────────────────────────────
+function Footer({ t, style }) {
+  if (style === 'notion') {
+    return (
+      <footer id="notion-footer" style={{ background: t.bgAlt, borderTop:`1px solid ${t.border}`, padding:'40px clamp(24px,5vw,80px)', fontFamily: t.bodyFont }}>
+        <div style={{ maxWidth:'1200px', margin:'0 auto' }}>
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'24px', flexWrap:'wrap', gap:'16px' }}>
+            <div>
+              <div style={{ fontSize:'13px', fontWeight:'600', color: t.text }}>Amanda Dilworth</div>
+            </div>
+            <div style={{ display:'flex', alignItems:'center' }}>
+              <a href="https://www.linkedin.com/in/amanda-dilworth/" target="_blank" rel="noopener" style={{ color: t.textMuted, textDecoration:'none', fontSize:'13px', transition:'color 0.15s' }}
+                onMouseEnter={e=>e.target.style.color=t.text}
+                onMouseLeave={e=>e.target.style.color=t.textMuted}>LinkedIn</a>
+            </div>
+          </div>
+          <div style={{ borderTop:`1px solid ${t.border}`, paddingTop:'20px', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+            <span style={{ fontSize:'12px', color: t.textMuted }}>© 2026 Amanda Dilworth. All rights reserved.</span>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+  return (
+    <footer style={{
+      background: t.footerBg, color: t.footerText,
+      padding:'40px clamp(24px,5vw,80px)',
+      display:'flex', justifyContent:'space-between', alignItems:'center',
+      fontFamily: t.bodyFont, fontSize:'12px', opacity: 0.9,
+      letterSpacing:'0.04em',
+    }}>
+      <span style={{ opacity:0.5 }}>© 2026 Amanda Dilworth. All rights reserved.</span>
+      <div style={{ display:'flex', gap:'24px', opacity:0.5 }}>
+        <a href="https://www.linkedin.com/in/amanda-dilworth/" target="_blank" rel="noopener" style={{ color:'inherit', textDecoration:'none' }}>LinkedIn</a>
+        <a href="#" style={{ color:'inherit', textDecoration:'none' }}>Dribbble</a>
+        <a href="#" style={{ color:'inherit', textDecoration:'none' }}>Read.cv</a>
+      </div>
+    </footer>
+  );
+}
+
+// ── APP ───────────────────────────────────────────────────────────────
+function App() {
+  const saved = localStorage.getItem('portfolio_style');
+  const [style, setStyle] = useState(saved || TWEAK_DEFAULTS.style || 'editorial');
+  const t = themes[style];
+
+  useEffect(() => {
+    document.addEventListener('styleChange', e => setStyle(e.detail));
+    return () => document.removeEventListener('styleChange', () => {});
+  }, []);
+
+  useEffect(() => {
+    document.body.style.background = t.bg;
+  }, [t]);
+
+  return (
+    <div style={{ fontFamily: t.bodyFont, color: t.text }}>
+      <Nav t={t} style={style} />
+      <Hero t={t} style={style} />
+      <Work t={t} style={style} />
+      <About t={t} style={style} />
+      <Footer t={t} style={style} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
